@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090812">
+<title>ZENYA SPEEDTEST</title>
+<style>
+:root{color-scheme:dark;--bg:#090812;--panel:#121020;--panel2:#19152b;--line:#29233e;--purple:#9b6cff;--pink:#d36bff;--muted:#9b96ad;--white:#f7f4ff;--green:#7ee6bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#30204f 0,transparent 48%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{width:min(1080px,calc(100% - 32px));margin:auto;padding:28px 0 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:34px}
+.brand{font-size:20px;font-weight:850;letter-spacing:1.5px}.brand span{color:var(--purple)}
+.tag{font-size:11px;color:var(--green);border:1px solid #275344;background:#10251f;padding:5px 9px;border-radius:20px;margin-left:9px;vertical-align:3px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+.lang{background:#1b1730;border:1px solid var(--line);padding:8px 12px;border-radius:10px;color:#d8d1e9}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 10px;text-align:center;letter-spacing:-1.4px}
+.sub{text-align:center;color:var(--muted);margin:0 0 28px}
+.main{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}
+.panel{background:linear-gradient(145deg,#171329,#100e1b);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 20px 60px #0005}
+.testpanel{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:440px}
+.status{color:var(--muted);font-size:13px;min-height:22px;margin-bottom:14px}
+.gauge{width:min(270px,72vw);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:4px 0 22px}
+.gauge svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.track{fill:none;stroke:#29233c;stroke-width:9}.progress{fill:none;stroke:url(#grad);stroke-width:9;stroke-linecap:round;stroke-dasharray:690;stroke-dashoffset:690;transition:stroke-dashoffset .25s}
+.reading{text-align:center;z-index:1}.value{font-size:clamp(48px,9vw,70px);font-weight:750;letter-spacing:-3px;line-height:1}.unit{font-size:15px;color:var(--muted);margin-top:8px}.phase{font-size:12px;color:var(--purple);font-weight:700;letter-spacing:1.4px;margin-top:8px}
+.start{background:linear-gradient(100deg,#8d5cf6,#c46bff);padding:14px 34px;border-radius:14px;font-weight:750;min-width:190px;box-shadow:0 8px 28px #8d5cf644;transition:.2s}
+.start:hover{transform:translateY(-2px);filter:brightness(1.08)}.start:disabled{opacity:.55;cursor:wait;transform:none}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:25px}
+.metric{background:#0d0b16;border:1px solid #252039;border-radius:13px;padding:13px;text-align:center}
+.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:21px;margin-top:4px}.metric em{font-size:11px;color:var(--muted);font-style:normal}
+.side{display:flex;flex-direction:column;gap:14px}.side .panel{padding:20px}
+.paneltitle{font-size:13px;color:#c8c0d9;font-weight:700;margin-bottom:16px;letter-spacing:.3px}
+.resultrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #28233a;font-size:13px}.resultrow:last-child{border:0}.resultrow span{color:var(--muted)}.resultrow b{text-align:right;overflow-wrap:anywhere}
+.note{font-size:12px;color:var(--muted);line-height:1.65;margin:15px 2px 0}
+.history{margin-top:18px}.historyhead{display:flex;justify-content:space-between;align-items:center}.clear{font-size:12px;color:#b9a5e9;background:transparent;padding:5px}.historylist{color:var(--muted);font-size:13px;margin-top:10px}
+footer{text-align:center;color:#716b82;font-size:12px;margin-top:26px}
+@media(max-width:760px){.main{grid-template-columns:1fr}.testpanel{min-height:420px}.wrap{padding-top:20px}.panel{padding:19px}.side{display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}}
+@media(max-width:430px){.side{display:flex}.metrics{gap:7px}.metric{padding:10px 5px}.metric strong{font-size:18px}.tag{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">ZENYA <span>SPEEDTEST</span><span class="tag">BETA</span></div><button class="lang" id="langBtn">EN</button></header>
+<h1 id="heading">ทดสอบความเร็วอินเทอร์เน็ต</h1>
+<p class="sub" id="subtitle">วัดความเร็วการเชื่อมต่อของคุณแบบเรียลไทม์</p>
+<div class="main">
+<section class="panel testpanel">
+<div class="status" id="status">พร้อมเริ่มทดสอบ</div>
+<div class="gauge">
+<svg viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d5cf6"/><stop offset="1" stop-color="#e078ff"/></linearGradient></defs><circle class="track" cx="120" cy="120" r="110"/><circle class="progress" id="arc" cx="120" cy="120" r="110"/></svg>
+<div class="reading"><div class="value" id="speed">0.00</div><div class="unit">Mbps</div><div class="phase" id="phase">READY</div></div>
+</div>
+<button class="start" id="startBtn">เริ่มทดสอบ</button>
+<div class="metrics">
+<div class="metric"><small>↓ Download</small><strong id="down">—</strong><em>Mbps</em></div>
+<div class="metric"><small>↑ Upload</small><strong id="up">—</strong><em>Mbps</em></div>
+<div class="metric"><small>◉ Ping</small><strong id="ping">—</strong><em>ms</em></div>
+</div>
+</section>
+<aside class="side">
+<section class="panel"><div class="paneltitle" id="detailsTitle">ข้อมูลการเชื่อมต่อ</div>
+<div class="resultrow"><span>IP Address</span><b id="ip">กำลังตรวจสอบ…</b></div>
+<div class="resultrow"><span>ผู้ให้บริการ / เครือข่าย</span><b id="isp">—</b></div>
+<div class="resultrow"><span>ประเภทการเชื่อมต่อ</span><b id="conn">—</b></div>
+<div class="resultrow"><span>Jitter</span><b id="jitter">—</b></div>
+</section>
+<section class="panel"><div class="paneltitle" id="aboutTitle">เกี่ยวกับการทดสอบ</div>
+<p class="note" id="aboutText" style="margin:0">ทดสอบผ่านโครงข่าย Cloudflare โดยตรง ผลลัพธ์ขึ้นอยู่กับอุปกรณ์ เครือข่าย และตำแหน่งเซิร์ฟเวอร์ในขณะทดสอบ</p>
+</section>
+<section class="panel history"><div class="historyhead"><div class="paneltitle" id="historyTitle" style="margin:0">ผลการทดสอบล่าสุด</div><button class="clear" id="clearBtn">ล้าง</button></div><div class="historylist" id="history">ยังไม่มีประวัติ</div></section>
+</aside>
+</div>
+<footer>ZENYA SPEEDTEST · Powered by Cloudflare test endpoints · Hosted on GitHub Pages</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let lang='th',busy=false;
+const copy={
+ th:{heading:'ทดสอบความเร็วอินเทอร์เน็ต',subtitle:'วัดความเร็วการเชื่อมต่อของคุณแบบเรียลไทม์',ready:'พร้อมเริ่มทดสอบ',start:'เริ่มทดสอบ',running:'กำลังทดสอบ…',download:'กำลังทดสอบ Download',upload:'กำลังทดสอบ Upload',ping:'กำลังวัด Ping',done:'ทดสอบเสร็จสิ้น',error:'ทดสอบไม่สำเร็จ กรุณาลองใหม่',details:'ข้อมูลการเชื่อมต่อ',about:'เกี่ยวกับการทดสอบ',aboutText:'ทดสอบผ่านโครงข่าย Cloudflare โดยตรง ผลลัพธ์ขึ้นอยู่กับอุปกรณ์ เครือข่าย และตำแหน่งเซิร์ฟเวอร์ในขณะทดสอบ',history:'ผลการทดสอบล่าสุด',empty:'ยังไม่มีประวัติ',startAgain:'ทดสอบอีกครั้ง',clear:'ล้าง',checking:'กำลังตรวจสอบ…',unknown:'ไม่ทราบ'},
+ en:{heading:'Internet Speed Test',subtitle:'Measure your connection speed in real time',ready:'Ready to test',start:'Start Test',running:'Testing…',download:'Testing Download',upload:'Testing Upload',ping:'Measuring Ping',done:'Test completed',error:'Test failed. Please try again.',details:'Connection Details',about:'About this test',aboutText:'Tests use Cloudflare endpoints. Results vary with your device, network conditions and server location.',history:'Recent Results',empty:'No test history yet',startAgain:'Test Again',clear:'Clear',checking:'Checking…',unknown:'Unknown'}
+};
+function setText(){let c=copy[lang];$('heading').textContent=c.heading;$('subtitle').textContent=c.subtitle;$('status').textContent=c.ready;$('startBtn').textContent=c.start;$('detailsTitle').textContent=c.details;$('aboutTitle').textContent=c.about;$('aboutText').textContent=c.aboutText;$('historyTitle').textContent=c.history;$('clearBtn').textContent=c.clear;$('langBtn').textContent=lang==='th'?'EN':'TH';if(!$('history').dataset.has) $('history').textContent=c.empty;}
+$('langBtn').onclick=()=>{lang=lang==='th'?'en':'th';document.documentElement.lang=lang;setText()};
+function fmt(n){return Number.isFinite(n)?(n<10?n.toFixed(2):n.toFixed(1)):'—'}
+function showSpeed(n){$('speed').textContent=fmt(n);$('arc').style.strokeDashoffset=690-(Math.min(n,1000)/1000)*610}
+function setPhase(s){$('phase').textContent=s}
+async function timedFetch(url,options={}){let t=performance.now();let r=await fetch(url,{cache:'no-store',...options});if(!r.ok)throw Error('HTTP '+r.status);return {r,ms:performance.now()-t}}
+async function measurePing(){
+ const samples=[];
+ for(let i=0;i<8;i++){let {r,ms}=await timedFetch('https://speed.cloudflare.com/__down?bytes=1&cb='+Math.random());await r.arrayBuffer();samples.push(ms)}
+ samples.sort((a,b)=>a-b);let avg=samples.reduce((a,b)=>a+b,0)/samples.length;
+ let diffs=samples.slice(1).map((v,i)=>Math.abs(v-samples[i]));let jitter=diffs.reduce((a,b)=>a+b,0)/(diffs.length||1);
+ return {ping:avg,jitter};
+}
+async function downloadTest(seconds=7){
+ let total=0,latest=0,stop=false;const start=performance.now();
+ const worker=async()=>{while(!stop){try{let size=5_000_000;let {r}=await timedFetch('https://speed.cloudflare.com/__down?bytes='+size+'&cb='+Math.random());let data=await r.arrayBuffer();total+=data.byteLength;let elapsed=(performance.now()-start)/1000;latest=(total*8/1e6)/Math.max(elapsed,.1);showSpeed(latest)}catch(e){throw e}}};
+ const workers=[worker(),worker()];
+ await new Promise(resolve=>setTimeout(resolve,seconds*1000));stop=true;
+ await Promise.all(workers);return total*8/1e6/((performance.now()-start)/1000);
+}
+async function uploadTest(seconds=6){
+ let total=0,latest=0,stop=false;const start=performance.now();
+ const payload=new Uint8Array(2_000_000);crypto.getRandomValues(payload.subarray(0,65536));
+ const worker=async()=>{while(!stop){try{let {r}=await timedFetch('https://speed.cloudflare.com/__up?cb='+Math.random(),{method:'POST',body:payload,headers:{'Content-Type':'application/octet-stream'}});await r.arrayBuffer();total+=payload.byteLength;let elapsed=(performance.now()-start)/1000;latest=total*8/1e6/Math.max(elapsed,.1);showSpeed(latest)}catch(e){throw e}}};
+ let tasks=[worker(),worker()];await new Promise(resolve=>setTimeout(resolve,seconds*1000));stop=true;await Promise.all(tasks);
+ return total*8/1e6/((performance.now()-start)/1000);
+}
+async function getNetwork(){
+ try{let r=await fetch('https://www.cloudflare.com/cdn-cgi/trace',{cache:'no-store'});let t=await r.text();let data=Object.fromEntries(t.trim().split('\n').map(x=>x.split('=')));$('ip').textContent=data.ip||'—';$('isp').textContent=data.colo?('Cloudflare · '+data.colo):'—'}catch(e){$('ip').textContent='—';$('isp').textContent='—'}
+ let c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;$('conn').textContent=c?(c.effectiveType||c.type||'—'):'ไม่รองรับ';
+}
+function saveHistory(d,u,p){let item=`${new Date().toLocaleTimeString()} · ↓ ${fmt(d)} / ↑ ${fmt(u)} Mbps · ${fmt(p)} ms`;$('history').textContent=item;$('history').dataset.has='1'}
+$('clearBtn').onclick=()=>{$('history').textContent=copy[lang].empty;delete $('history').dataset.has};
+$('startBtn').onclick=async()=>{
+ if(busy)return;busy=true;$('startBtn').disabled=true;$('down').textContent='—';$('up').textContent='—';$('ping').textContent='—';$('jitter').textContent='—';showSpeed(0);
+ let c=copy[lang];
+ try{
+ $('status').textContent=c.ping;setPhase('PING');let p=await measurePing();$('ping').textContent=fmt(p.ping);$('jitter').textContent=fmt(p.jitter);
+ $('status').textContent=c.download;setPhase('DOWNLOAD');let d=await downloadTest();$('down').textContent=fmt(d);
+ $('status').textContent=c.upload;setPhase('UPLOAD');let u=await uploadTest();$('up').textContent=fmt(u);
+ showSpeed(d);setPhase('DONE');$('status').textContent=c.done;saveHistory(d,u,p.ping);
+ }catch(e){console.error(e);$('status').textContent=c.error;setPhase('ERROR');}
+ finally{$('startBtn').disabled=false;$('startBtn').textContent=c.startAgain;busy=false}
+};
+setText();getNetwork();
+</script>
+</body>
+</html>
